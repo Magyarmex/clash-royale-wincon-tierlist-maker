@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clash Royale — Win Conditions Tier List Maker</title>
+  <meta name="description" content="Tierlist maker for Clash Royale primary + secondary win conditions. Drag & drop, share links, QR, export PNG/JSON." />
+
+  <!-- Single-file app, CDN libs (GitHub Pages friendly) -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root{
+      --bg0:#070A12;
+      --bg1:#0B1022;
+
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.10);
+      --stroke: rgba(255,255,255,0.12);
+      --stroke2: rgba(255,255,255,0.20);
+
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.68);
+
+      --shadow: 0 18px 60px rgba(0,0,0,0.45);
+      --radius: 18px;
+
+      --tierS:#FF4D6D;
+      --tierA:#FF8A4D;
+      --tierB:#FFD166;
+      --tierC:#A7F3D0;
+      --tierD:#60A5FA;
+      --tierF:#A78BFA;
+
+      --dotPrimary:#93C5FD;
+      --dotSecondary:#FFD166;
+      --dotSpell:#34D399;
+      --dotPressure:#FB7185;
+
+      --cardW: 76px;
+      --cardH: 92px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 10% 0%, rgba(96,165,250,0.22), transparent 55%),
+        radial-gradient(900px 600px at 90% 15%, rgba(167,139,250,0.22), transparent 55%),
+        radial-gradient(900px 700px at 50% 100%, rgba(255,77,109,0.14), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding: 14px;
+      border: 1px solid var(--stroke);
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 260px;
+    }
+    .logo{
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background:
+        radial-gradient(18px 18px at 30% 35%, rgba(255,255,255,0.22), transparent 60%),
+        linear-gradient(135deg, rgba(96,165,250,0.90), rgba(167,139,250,0.90));
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.35);
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      letter-spacing:-0.5px;
+      user-select:none;
+    }
+    .brand h1{
+      font-size: 14px;
+      margin:0;
+      line-height: 1.1;
+    }
+    .brand p{
+      margin:3px 0 0 0;
+      color:var(--muted);
+      font-size: 12px;
+    }
+
+    .titleInput{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex: 1;
+      min-width: 240px;
+    }
+    input[type="text"]{
+      width:100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,0.25);
+      color: var(--text);
+      outline:none;
+    }
+    input[type="text"]:focus{
+      border-color: rgba(96,165,250,0.65);
+      box-shadow: 0 0 0 3px rgba(96,165,250,0.18);
+    }
+
+    .btns{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      justify-content:flex-end;
+    }
+    button{
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor:pointer;
+      transition: transform .08s ease, border-color .12s ease, background .12s ease;
+      font-weight: 650;
+      font-size: 12px;
+      white-space: nowrap;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+    }
+    button:hover{
+      border-color: rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.085);
+      transform: translateY(-1px);
+    }
+    button:active{ transform: translateY(0px) scale(0.99); }
+    .primaryBtn{
+      border-color: rgba(96,165,250,0.55);
+      background: rgba(96,165,250,0.12);
+    }
+    .dangerBtn{
+      border-color: rgba(255,77,109,0.55);
+      background: rgba(255,77,109,0.12);
+    }
+    .mini{
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .grid{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+      .brand{ min-width: 0; }
+      .topbar{ position: relative; top: 0; }
+    }
+
+    .panel{
+      border: 1px solid var(--stroke);
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+
+    .panelHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--stroke);
+      background: rgba(0,0,0,0.16);
+    }
+    .panelHead h2{
+      margin:0;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+    }
+    .panelHead .meta{
+      color: var(--muted);
+      font-size: 12px;
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+      text-align:right;
+    }
+
+    .pill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,0.18);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .pill b{ color: var(--text); }
+
+    .boardWrap{
+      padding: 12px;
+    }
+
+    .boardTitle{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:10px;
+      padding: 8px 10px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin: 0 0 12px 0;
+    }
+    .boardTitle .t{
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      font-size: 15px;
+    }
+    .boardTitle .sub{
+      color: rgba(255,255,255,0.60);
+      font-size: 12px;
+      font-weight: 650;
+      white-space:nowrap;
+    }
+
+    .tierRow{
+      display:grid;
+      grid-template-columns: 74px 1fr;
+      gap: 10px;
+      align-items:stretch;
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.14);
+      margin-bottom: 10px;
+      position: relative;
+      overflow:hidden;
+    }
+    .tierRow::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: radial-gradient(700px 120px at 10% 50%, rgba(255,255,255,0.06), transparent 60%);
+      pointer-events:none;
+    }
+
+    .tierLabel{
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.18);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.35);
+      position: relative;
+      overflow:hidden;
+      user-select:none;
+    }
+    .tierLabel span{
+      font-size: 22px;
+      line-height: 1;
+    }
+    .tierLabel small{
+      margin-top: 4px;
+      font-weight: 700;
+      font-size: 11px;
+      color: rgba(255,255,255,0.82);
+      text-shadow: 0 1px 0 rgba(0,0,0,0.4);
+    }
+
+    .tierCards, .poolCards{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 8px;
+      padding: 6px;
+      min-height: 104px;
+      align-content:flex-start;
+      border-radius: 14px;
+      border: 1px dashed rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.03);
+      position: relative;
+    }
+    .tierCards:empty::after{
+      content:"Drop cards here";
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform: translate(-50%,-50%);
+      color: rgba(255,255,255,0.35);
+      font-weight: 650;
+      font-size: 12px;
+      letter-spacing: 0.2px;
+      pointer-events:none;
+    }
+
+    .card{
+      width: var(--cardW);
+      height: var(--cardH);
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(0,0,0,0.20);
+      overflow:hidden;
+      position:relative;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.35);
+      cursor: grab;
+      user-select:none;
+      transform: translateZ(0);
+      transition: transform .10s ease, box-shadow .10s ease, border-color .12s ease, filter .12s ease;
+    }
+    .card:hover{
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,0.25);
+      box-shadow: 0 16px 26px rgba(0,0,0,0.45);
+      filter: saturate(1.04);
+    }
+    .card:active{ cursor: grabbing; transform: translateY(-1px) scale(0.99); }
+
+    .card img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+    }
+
+    .badgeRow{
+      position:absolute;
+      top:7px;
+      left:7px;
+      display:flex;
+      gap: 6px;
+      z-index:2;
+    }
+    .dot{
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,0.25);
+      box-shadow: 0 6px 10px rgba(0,0,0,0.35);
+    }
+    .dot.primary{ background: var(--dotPrimary); }
+    .dot.secondary{ background: var(--dotSecondary); }
+    .dot.spell{ background: var(--dotSpell); }
+    .dot.pressure{ background: var(--dotPressure); }
+
+    .cardName{
+      position:absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      text-align:center;
+      padding: 5px 6px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(255,255,255,0.12);
+      text-shadow: 0 1px 0 rgba(0,0,0,0.6);
+      pointer-events:none;
+    }
+
+    .controls{
+      padding: 12px 14px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .row{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .rowLeft{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items:center;
+    }
+
+    .checks{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items:center;
+    }
+    label.chk{
+      display:flex;
+      gap: 8px;
+      align-items:center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.04);
+      cursor:pointer;
+      user-select:none;
+    }
+    label.chk input{ accent-color: #60A5FA; }
+
+    .sliderWrap{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    input[type="range"]{
+      width: 180px;
+      accent-color: #A78BFA;
+    }
+
+    textarea{
+      width:100%;
+      min-height: 92px;
+      resize: vertical;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,0.25);
+      color: var(--text);
+      padding: 10px 12px;
+      outline:none;
+      font-family: inherit;
+      line-height: 1.4;
+      font-size: 13px;
+    }
+    textarea:focus{
+      border-color: rgba(167,139,250,0.65);
+      box-shadow: 0 0 0 3px rgba(167,139,250,0.18);
+    }
+
+    .footer{
+      margin-top: 12px;
+      padding: 12px 14px;
+      color: rgba(255,255,255,0.52);
+      font-size: 12px;
+      border-top: 1px solid var(--stroke);
+      background: rgba(0,0,0,0.12);
+    }
+
+    /* Sortable visuals */
+    .sortable-ghost{ opacity: 0.35; filter: saturate(0.75); }
+    .sortable-chosen{
+      transform: rotate(-1deg) scale(1.02);
+      border-color: rgba(96,165,250,0.55) !important;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.55) !important;
+    }
+
+    /* Modal */
+    .modalOverlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal{
+      width: min(900px, 100%);
+      border-radius: 18px;
+      border: 1px solid var(--stroke);
+      background: rgba(14,18,38,0.92);
+      box-shadow: 0 22px 80px rgba(0,0,0,0.60);
+      backdrop-filter: blur(12px);
+      overflow:hidden;
+    }
+    .modalHead{
+      padding: 12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      border-bottom: 1px solid var(--stroke);
+      background: rgba(0,0,0,0.20);
+    }
+    .modalHead h3{
+      margin:0;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+    }
+    .modalBody{
+      padding: 14px;
+      display:grid;
+      gap: 12px;
+    }
+    .modalGrid{
+      display:grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 12px;
+    }
+    @media (max-width: 860px){
+      .modalGrid{ grid-template-columns: 1fr; }
+    }
+    .kv{
+      display:grid;
+      gap: 8px;
+    }
+    .kv small{
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .qrBox{
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.04);
+      border-radius: 16px;
+      padding: 12px;
+      display:grid;
+      place-items:center;
+      min-height: 220px;
+    }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 1px solid var(--stroke);
+      background: rgba(10,14,30,0.90);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+      display:none;
+      z-index: 60;
+      font-size: 13px;
+      font-weight: 650;
+      max-width: min(900px, 92vw);
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">Ω</div>
+        <div>
+          <h1>Win Conditions Tier List Maker</h1>
+          <p>Primary + Secondary • Drag, share, export • One HTML file</p>
+        </div>
+      </div>
+
+      <div class="titleInput">
+        <input id="title" type="text" placeholder="Tier list title (e.g., 'Dec 2025 Meta — Win Cons')" />
+      </div>
+
+      <div class="btns">
+        <button id="btnShare" class="primaryBtn" title="Generate share link + QR">🔗 Share</button>
+        <button id="btnPng" title="Download a PNG image of the tier board">🖼️ Save PNG</button>
+        <button id="btnCopyPng" title="Copy PNG to clipboard (if supported)">📋 Copy Image</button>
+        <button id="btnExport" title="Export your tierlist as JSON">⬇️ Export</button>
+        <button id="btnImport" title="Import from share code/URL or JSON">⬆️ Import</button>
+        <button id="btnReset" class="dangerBtn" title="Reset (keeps roster)">↩ Reset</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: Board (captured to PNG) -->
+      <div class="panel" id="boardCapture">
+        <div class="panelHead">
+          <h2>Tier Board</h2>
+          <div class="meta">
+            <span class="pill"><b id="countRanked">0</b> ranked</span>
+            <span class="pill"><b id="countPool">0</b> in pool</span>
+            <span class="pill">Autosave: <b id="autosaveState">on</b></span>
+          </div>
+        </div>
+
+        <div class="boardWrap" id="tiersWrap">
+          <div class="boardTitle">
+            <div class="t" id="boardTitleText">Clash Royale — Win Conditions Tier List</div>
+            <div class="sub" id="boardMetaText">Double-click a card to return it to the pool</div>
+          </div>
+          <!-- Rows injected by JS -->
+        </div>
+
+        <div class="footer">
+          Badges: <span style="color:var(--dotPrimary)">●</span> primary •
+          <span style="color:var(--dotSecondary)">●</span> secondary •
+          <span style="color:var(--dotSpell)">●</span> spell-cycle •
+          <span style="color:var(--dotPressure)">●</span> pressure/bridge-spam style
+          <br/>
+          Drag near the top/bottom edge of the screen to auto-scroll while holding a card.
+        </div>
+      </div>
+
+      <!-- RIGHT: Pool + filters + notes -->
+      <div class="panel">
+        <div class="panelHead">
+          <h2>Card Pool</h2>
+          <div class="meta">
+            <span class="pill">Filters apply to <b>pool</b> only</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="row">
+            <div class="rowLeft" style="flex:1; min-width: 240px;">
+              <input id="search" type="text" placeholder="Search (e.g., 'Hogs', 'Rocket', 'Void')" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="checks">
+              <label class="chk"><input type="checkbox" id="fPrimary" checked> Primary</label>
+              <label class="chk"><input type="checkbox" id="fSecondary" checked> Secondary</label>
+              <label class="chk"><input type="checkbox" id="fSpells" checked> Spells</label>
+              <label class="chk"><input type="checkbox" id="fPressure" checked> Pressure</label>
+            </div>
+            <div class="rowLeft">
+              <span class="pill">Shown: <b id="countShown">0</b></span>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="sliderWrap">
+              <span class="pill">Card size: <b id="sizeLabel">76</b>px</span>
+              <input id="sizeSlider" type="range" min="60" max="112" value="76" />
+            </div>
+          </div>
+
+          <div class="poolCards" id="pool" aria-label="Card pool"></div>
+
+          <div class="kv">
+            <small>Notes (saved + shared)</small>
+            <textarea id="notes" placeholder="Optional notes: meta context, rules, hot takes, or 'why I put X in F' receipts…"></textarea>
+          </div>
+        </div>
+
+        <div class="footer">
+          Share links store compressed state in the URL hash (nice for GitHub Pages). Export JSON is the portable “backup file”.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARE MODAL -->
+  <div class="modalOverlay" id="shareModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <div class="modalHead">
+        <h3 id="shareTitle">Share</h3>
+        <button class="mini" id="btnCloseShare">✖ Close</button>
+      </div>
+      <div class="modalBody">
+        <div class="modalGrid">
+          <div class="kv">
+            <small>Share link</small>
+            <input id="shareUrl" type="text" readonly />
+            <div class="row" style="justify-content:flex-start;">
+              <button class="mini primaryBtn" id="btnCopyLink">📋 Copy link</button>
+              <button class="mini" id="btnCopyCode">🧬 Copy share code</button>
+              <button class="mini" id="btnCopyMd">📝 Copy as Markdown</button>
+            </div>
+
+            <small>Share code (paste into Import)</small>
+            <input id="shareCode" type="text" readonly />
+          </div>
+
+          <div class="kv">
+            <small>QR (phone-friendly)</small>
+            <div class="qrBox">
+              <div id="qr"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pill">
+          The server never sees your tier list. It’s all inside the URL hash (client-side only).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORT MODAL -->
+  <div class="modalOverlay" id="importModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <div class="modalHead">
+        <h3 id="importTitle">Import</h3>
+        <button class="mini" id="btnCloseImport">✖ Close</button>
+      </div>
+      <div class="modalBody">
+        <div class="kv">
+          <small>Paste share code or a full share URL (we’ll extract it)</small>
+          <input id="importText" type="text" placeholder="Paste here…" />
+          <div class="row" style="justify-content:flex-start;">
+            <button class="mini primaryBtn" id="btnDoImport">⬆️ Import</button>
+          </div>
+        </div>
+
+        <div class="kv">
+          <small>Or import from a JSON file</small>
+          <input id="importFile" type="file" accept="application/json" />
+        </div>
+
+        <div class="pill" style="color: rgba(255,255,255,0.75);">
+          Import replaces your current board (Export first if you want a backup).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================
+    // 1) Roster
+    // =========================
+    const TIERS = [
+      { key:"S", color:"var(--tierS)", desc:"Best-in-class" },
+      { key:"A", color:"var(--tierA)", desc:"Very strong" },
+      { key:"B", color:"var(--tierB)", desc:"Good / solid" },
+      { key:"C", color:"var(--tierC)", desc:"Playable" },
+      { key:"D", color:"var(--tierD)", desc:"Niche / weak" },
+      { key:"F", color:"var(--tierF)", desc:"Pain" },
+    ];
+
+    // Primary + Secondary roster (practical tierlist set; includes your requested additions)
+    // Tags:
+    // - primary: main wincon in many decks
+    // - secondary: common backup tower-damage plan
+    // - spell: spell-cycle tower-damage tool
+    // - pressure: bridge-spam/spawner/pressure style that often becomes an alternate win path
+    const CARDS = [
+      // ---- Primary win conditions
+      { name:"Balloon", slug:"balloon", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Battle Ram", slug:"battle-ram", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Electro Giant", slug:"electro-giant", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Elixir Golem", slug:"elixir-golem", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Giant", slug:"giant", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Goblin Barrel", slug:"goblin-barrel", primary:true,  secondary:true,  spell:false, pressure:false },
+      { name:"Goblin Drill", slug:"goblin-drill", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Goblin Giant", slug:"goblin-giant", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Goblin Machine", slug:"goblin-machine", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Golem", slug:"golem", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Graveyard", slug:"graveyard", primary:true,  secondary:true,  spell:false, pressure:false },
+      { name:"Hog Rider", slug:"hog-rider", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Lava Hound", slug:"lava-hound", primary:true,  secondary:true,  spell:false, pressure:false },
+      { name:"Miner", slug:"miner", primary:true,  secondary:true,  spell:false, pressure:false },
+      { name:"Mortar", slug:"mortar", primary:true,  secondary:true,  spell:false, pressure:false },
+      { name:"Ram Rider", slug:"ram-rider", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Royal Giant", slug:"royal-giant", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Royal Hogs", slug:"royal-hogs", primary:true,  secondary:false, spell:false, pressure:false },
+      // Your note: Rune Giant is treated here as SECONDARY, not primary
+      { name:"Rune Giant", slug:"rune-giant", primary:false, secondary:true,  spell:false, pressure:false },
+      { name:"Skeleton Barrel", slug:"skeleton-barrel", primary:true,  secondary:true,  spell:false, pressure:false },
+      { name:"Sparky", slug:"sparky", primary:true,  secondary:true,  spell:false, pressure:false },
+      { name:"Suspicious Bush", slug:"suspicious-bush", primary:true,  secondary:false, spell:false, pressure:false },
+      { name:"Three Musketeers", slug:"three-musketeers", primary:true,  secondary:true,  spell:false, pressure:true  },
+      { name:"Wall Breakers", slug:"wall-breakers", primary:true,  secondary:true,  spell:false, pressure:false },
+      { name:"X-Bow", slug:"x-bow", primary:true,  secondary:true,  spell:false, pressure:false },
+
+      // ---- Spell-cycle / tower-damage tools
+      { name:"Arrows", slug:"arrows", primary:false, secondary:true, spell:true, pressure:false },
+      { name:"Barbarian Barrel", slug:"barbarian-barrel", primary:false, secondary:true, spell:true, pressure:false },
+      { name:"Earthquake", slug:"earthquake", primary:false, secondary:true, spell:true, pressure:false },
+      { name:"Fireball", slug:"fireball", primary:false, secondary:true, spell:true, pressure:false },
+      { name:"Giant Snowball", slug:"giant-snowball", primary:false, secondary:true, spell:true, pressure:false },
+      { name:"Lightning", slug:"lightning", primary:false, secondary:true, spell:true, pressure:false },
+      { name:"Poison", slug:"poison", primary:false, secondary:true, spell:true, pressure:false },
+      { name:"Rocket", slug:"rocket", primary:false, secondary:true, spell:true, pressure:false },
+      { name:"The Log", slug:"the-log", primary:false, secondary:true, spell:true, pressure:false },
+      { name:"Tornado", slug:"tornado", primary:false, secondary:true, spell:true, pressure:false },
+      { name:"Zap", slug:"zap", primary:false, secondary:true, spell:true, pressure:false },
+      // Newer/modern spell-ish damage paths (your fix list includes these):
+      { name:"Void", slug:"void", primary:false, secondary:true, spell:true, pressure:false },
+      { name:"Goblin Curse", slug:"goblin-curse", primary:false, secondary:true, spell:true, pressure:false },
+
+      // ---- Chip / geometry / ranged pressure secondaries
+      { name:"Princess", slug:"princess", primary:false, secondary:true, spell:false, pressure:false },
+      { name:"Magic Archer", slug:"magic-archer", primary:false, secondary:true, spell:false, pressure:false },
+      { name:"Firecracker", slug:"firecracker", primary:false, secondary:true, spell:false, pressure:false },
+      { name:"Dart Goblin", slug:"dart-goblin", primary:false, secondary:true, spell:false, pressure:false },
+      { name:"Flying Machine", slug:"flying-machine", primary:false, secondary:true, spell:false, pressure:true },
+      { name:"Archer Queen", slug:"archer-queen", primary:false, secondary:true, spell:false, pressure:false },
+      { name:"Little Prince", slug:"little-prince", primary:false, secondary:true, spell:false, pressure:false },
+
+      // ---- Bridge-spam / pressure-style secondaries (your called-out cards included)
+      { name:"Bandit", slug:"bandit", primary:false, secondary:true, spell:false, pressure:true },
+      { name:"Dark Prince", slug:"dark-prince", primary:false, secondary:true, spell:false, pressure:true },
+      { name:"Prince", slug:"prince", primary:false, secondary:true, spell:false, pressure:true },
+      { name:"Royal Ghost", slug:"royal-ghost", primary:false, secondary:true, spell:false, pressure:true },
+      { name:"Royal Recruits", slug:"royal-recruits", primary:false, secondary:true, spell:false, pressure:true },
+
+      // ---- Spawner-style pressure (commonly used as annoying “eventually it adds up” plan)
+      { name:"Furnace", slug:"furnace", primary:false, secondary:true, spell:false, pressure:true },
+      { name:"Goblin Hut", slug:"goblin-hut", primary:false, secondary:true, spell:false, pressure:true },
+      { name:"Barbarian Hut", slug:"barbarian-hut", primary:false, secondary:true, spell:false, pressure:true },
+    ];
+
+    const CARD_BY_SLUG = new Map(CARDS.map(c => [c.slug, c]));
+
+    // =========================
+    // 2) Image loading (OVERRIDES + fallbacks)
+    // =========================
+    // Your provided icon links (forced)
+    const OVERRIDE_ICON_URLS = {
+      "goblin-curse": "https://clash-royale-wordle.com/cards/GoblinCurse.webp",
+      "rune-giant": "https://cdn.royaleapi.com/static/img/cards/rune-giant.png?t=dd7b88bac",
+      "goblin-machine": "https://www.deckshop.pro/img/card/GoblinMachine.png",
+      "void": "https://theriagames.com/wp-content/uploads/2025/03/VoidCard.webp",
+      "suspicious-bush": "https://liquipedia.net/commons/images/3/31/Clash_Royale_Card_Suspicious_Bush.png",
+    };
+
+    // Fallback chain for everything else
+    const CARD_ICON_SOURCES = [
+      // RoyaleAPI (commonly works)
+      (key) => `https://cdn.royaleapi.com/static/img/cards-150/${key}.png`,
+      (key) => `https://cdn.royaleapi.com/static/img/cards-150/${key}.webp`,
+      // Some cards appear under /cards/ (varies by asset pipeline)
+      (key) => `https://cdn.royaleapi.com/static/img/cards/${key}.png`,
+      (key) => `https://cdn.royaleapi.com/static/img/cards/${key}.webp`,
+      // Backup mirror (can lag for new cards)
+      (key) => `https://cdn.jsdelivr.net/gh/RoyaleAPI/cr-api-assets@master/cards-150/${key}.png`,
+      (key) => `https://cdn.jsdelivr.net/gh/RoyaleAPI/cr-api-assets@master/cards-150/${key}.webp`,
+    ];
+
+    const APP_VERSION = "1.0.3";
+
+    function fallbackSvgDataUrl(label) {
+      const safe = (label || "").replace(/[<>&]/g, "");
+      const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="150" height="180">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#60A5FA" stop-opacity="0.35"/>
+            <stop offset="1" stop-color="#A78BFA" stop-opacity="0.35"/>
+          </linearGradient>
+        </defs>
+        <rect width="100%" height="100%" rx="18" fill="#121827"/>
+        <rect x="10" y="10" width="130" height="160" rx="16" fill="url(#g)"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
+              font-family="system-ui,Segoe UI,Arial" font-size="14" fill="#E5E7EB">
+          ${safe || "Missing Art"}
+        </text>
+      </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    function bindSmartCardArt(imgEl, key, label) {
+      const attempts = [];
+
+      const override = OVERRIDE_ICON_URLS[key];
+      if (override && override.trim()) attempts.push(() => override.trim());
+
+      for (const fn of CARD_ICON_SOURCES) attempts.push(() => fn(key));
+
+      let i = 0;
+      const tryNext = () => {
+        if (i >= attempts.length) {
+          imgEl.src = fallbackSvgDataUrl(label || key);
+          return;
+        }
+        const url = attempts[i++]();
+        const bust = `v=${encodeURIComponent(APP_VERSION)}`;
+        imgEl.src = url + (url.includes("?") ? "&" : "?") + bust;
+      };
+
+      imgEl.addEventListener("error", tryNext);
+      tryNext();
+    }
+
+    // =========================
+    // 3) DOM + UI
+    // =========================
+    const el = (id) => document.getElementById(id);
+
+    const tiersWrap = el("tiersWrap");
+    const pool = el("pool");
+
+    const titleEl = el("title");
+    const notesEl = el("notes");
+    const boardTitleText = el("boardTitleText");
+
+    const searchEl = el("search");
+    const fPrimary = el("fPrimary");
+    const fSecondary = el("fSecondary");
+    const fSpells = el("fSpells");
+    const fPressure = el("fPressure");
+
+    const sizeSlider = el("sizeSlider");
+    const sizeLabel = el("sizeLabel");
+
+    const countRankedEl = el("countRanked");
+    const countPoolEl = el("countPool");
+    const countShownEl = el("countShown");
+    const autosaveStateEl = el("autosaveState");
+
+    const shareModal = el("shareModal");
+    const importModal = el("importModal");
+    const shareUrlEl = el("shareUrl");
+    const shareCodeEl = el("shareCode");
+    const qrEl = el("qr");
+    const toastEl = el("toast");
+
+    function toast(msg){
+      toastEl.textContent = msg;
+      toastEl.style.display = "block";
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.style.display="none", 2200);
+    }
+
+    function setCardSize(px){
+      document.documentElement.style.setProperty("--cardW", px + "px");
+      document.documentElement.style.setProperty("--cardH", Math.round(px * 1.21) + "px");
+      sizeLabel.textContent = px;
+    }
+
+    function makeCardNode(card){
+      const d = document.createElement("div");
+      d.className = "card";
+      d.dataset.slug = card.slug;
+      d.dataset.name = card.name.toLowerCase();
+
+      // badges
+      const badges = document.createElement("div");
+      badges.className = "badgeRow";
+      const addDot = (cls) => {
+        const dot = document.createElement("span");
+        dot.className = "dot " + cls;
+        badges.appendChild(dot);
+      };
+      if(card.primary) addDot("primary");
+      if(card.secondary) addDot("secondary");
+      if(card.spell) addDot("spell");
+      if(card.pressure) addDot("pressure");
+      d.appendChild(badges);
+
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.crossOrigin = "anonymous";
+      img.alt = card.name;
+
+      bindSmartCardArt(img, card.slug, card.name);
+      d.appendChild(img);
+
+      const name = document.createElement("div");
+      name.className = "cardName";
+      name.textContent = card.name;
+      d.appendChild(name);
+
+      // Double-click: return to pool
+      d.addEventListener("dblclick", () => {
+        pool.appendChild(d);
+        applyPoolFilters();
+        onAnyChange();
+      });
+
+      return d;
+    }
+
+    function buildTierRows(){
+      // Keep the top "boardTitle" area (already in DOM), then append rows after it.
+      // First remove any old tier rows.
+      [...tiersWrap.querySelectorAll(".tierRow")].forEach(n => n.remove());
+
+      for(const t of TIERS){
+        const row = document.createElement("div");
+        row.className = "tierRow";
+        row.dataset.tier = t.key;
+
+        const label = document.createElement("div");
+        label.className = "tierLabel";
+        label.style.background = `linear-gradient(135deg, ${t.color}, rgba(255,255,255,0.08))`;
+        label.innerHTML = `<span>${t.key}</span><small>${t.desc}</small>`;
+
+        const cards = document.createElement("div");
+        cards.className = "tierCards";
+        cards.id = `tier-${t.key}`;
+
+        row.appendChild(label);
+        row.appendChild(cards);
+        tiersWrap.appendChild(row);
+      }
+    }
+
+    // =========================
+    // 4) Sortable + edge auto-scroll while dragging
+    // =========================
+    let isDraggingCard = false;
+    let edgeScrollDelta = 0;
+    let edgeRAF = null;
+
+    const EDGE_SCROLL_ZONE = 95;  // px from top/bottom
+    const EDGE_SCROLL_MAX  = 28;  // max px per frame
+
+    function edgeScrollTick(){
+      if (!isDraggingCard || edgeScrollDelta === 0) { edgeRAF = null; return; }
+      window.scrollBy(0, edgeScrollDelta);
+      edgeRAF = requestAnimationFrame(edgeScrollTick);
+    }
+
+    function updateEdgeScrollFromPointer(clientY){
+      const h = window.innerHeight;
+      let delta = 0;
+
+      if (clientY < EDGE_SCROLL_ZONE){
+        const t = 1 - (clientY / EDGE_SCROLL_ZONE);
+        delta = -Math.ceil((t * t) * EDGE_SCROLL_MAX);
+      } else if (clientY > h - EDGE_SCROLL_ZONE){
+        const t = 1 - ((h - clientY) / EDGE_SCROLL_ZONE);
+        delta = Math.ceil((t * t) * EDGE_SCROLL_MAX);
+      }
+
+      edgeScrollDelta = delta;
+      if (isDraggingCard && edgeScrollDelta !== 0 && !edgeRAF){
+        edgeRAF = requestAnimationFrame(edgeScrollTick);
+      }
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDraggingCard) return;
+      updateEdgeScrollFromPointer(e.clientY);
+    }, { passive: true });
+
+    window.addEventListener("pointerup", () => {
+      isDraggingCard = false;
+      edgeScrollDelta = 0;
+    });
+
+    function initSortables(){
+      const shared = {
+        group: { name:"cards", pull:true, put:true },
+        animation: 150,
+        swapThreshold: 0.65,
+        ghostClass: "sortable-ghost",
+        chosenClass: "sortable-chosen",
+
+        // Native scrolling helpers (in addition to our edge scroll)
+        scroll: true,
+        bubbleScroll: true,
+        scrollSensitivity: 95,
+        scrollSpeed: 18,
+
+        onChoose: () => { isDraggingCard = true; },
+        onUnchoose: () => { isDraggingCard = false; edgeScrollDelta = 0; },
+        onEnd: () => { isDraggingCard = false; edgeScrollDelta = 0; onAnyChange(); },
+
+        onAdd: onAnyChange,
+        onUpdate: onAnyChange,
+        onRemove: onAnyChange,
+        onSort: onAnyChange,
+      };
+
+      new Sortable(pool, { ...shared });
+
+      for(const t of TIERS){
+        const box = el(`tier-${t.key}`);
+        new Sortable(box, { ...shared });
+      }
+    }
+
+    // =========================
+    // 5) State (autosave, share, import/export)
+    // =========================
+    const STORAGE_KEY = "cr_wincons_tierlist_v103";
+
+    function getCurrentState(){
+      const state = {
+        v: 103,
+        title: titleEl.value || "",
+        notes: notesEl.value || "",
+        tiers: {},
+        pool: [],
+        ts: new Date().toISOString()
+      };
+
+      for(const t of TIERS){
+        const box = el(`tier-${t.key}`);
+        state.tiers[t.key] = [...box.querySelectorAll(".card")].map(n => n.dataset.slug);
+      }
+      state.pool = [...pool.querySelectorAll(".card")].map(n => n.dataset.slug);
+
+      return state;
+    }
+
+    function applyState(state){
+      // Clear containers
+      for(const t of TIERS){
+        el(`tier-${t.key}`).innerHTML = "";
+      }
+      pool.innerHTML = "";
+
+      // Create nodes map
+      const nodeBySlug = new Map();
+      for(const card of CARDS){
+        nodeBySlug.set(card.slug, makeCardNode(card));
+      }
+
+      const used = new Set();
+      const safeAppend = (container, slug) => {
+        const node = nodeBySlug.get(slug);
+        if(!node) return;
+        container.appendChild(node);
+        used.add(slug);
+      };
+
+      // Apply tiers
+      if(state?.tiers){
+        for(const t of TIERS){
+          const list = state.tiers[t.key] || [];
+          for(const slug of list) safeAppend(el(`tier-${t.key}`), slug);
+        }
+      }
+
+      // Apply pool
+      const poolList = state?.pool || [];
+      for(const slug of poolList) safeAppend(pool, slug);
+
+      // Any missing cards go to pool
+      for(const card of CARDS){
+        if(!used.has(card.slug)){
+          pool.appendChild(nodeBySlug.get(card.slug));
+        }
+      }
+
+      titleEl.value = state?.title || "";
+      notesEl.value = state?.notes || "";
+
+      syncBoardTitle();
+      refreshCounts();
+      applyPoolFilters();
+      saveLocal(); // normalize
+    }
+
+    function saveLocal(){
+      try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(getCurrentState()));
+        autosaveStateEl.textContent = "on";
+      }catch(e){
+        autosaveStateEl.textContent = "off";
+      }
+    }
+
+    function loadLocal(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return null;
+        return JSON.parse(raw);
+      }catch(e){
+        return null;
+      }
+    }
+
+    function stateToShareCode(state){
+      return LZString.compressToEncodedURIComponent(JSON.stringify(state));
+    }
+
+    function shareCodeToState(code){
+      const json = LZString.decompressFromEncodedURIComponent(code);
+      if(!json) return null;
+      return JSON.parse(json);
+    }
+
+    function extractShareCodeFromText(text){
+      if(!text) return null;
+      const s = text.trim();
+
+      // full URL with hash
+      const hashIdx = s.indexOf("#");
+      if(hashIdx >= 0){
+        const hash = s.slice(hashIdx + 1);
+        const params = new URLSearchParams(hash);
+        if(params.has("d")) return params.get("d");
+        if(hash.startsWith("d=")) return hash.slice(2);
+      }
+
+      // raw code
+      if(s.length > 20 && !s.includes(" ")) return s;
+      return null;
+    }
+
+    function loadFromHash(){
+      const hash = (location.hash || "").replace(/^#/, "");
+      if(!hash) return null;
+      const params = new URLSearchParams(hash);
+      if(params.has("d")){
+        try{ return shareCodeToState(params.get("d")); }catch(e){ return null; }
+      }
+      if(hash.startsWith("d=")){
+        try{ return shareCodeToState(hash.slice(2)); }catch(e){ return null; }
+      }
+      return null;
+    }
+
+    function stateToMarkdown(state){
+      const lines = [];
+      const title = (state.title || "Win Conditions Tier List").trim();
+      lines.push(`# ${title}`);
+
+      const notes = (state.notes || "").trim();
+      if(notes){
+        lines.push("");
+        lines.push(notes);
+      }
+
+      lines.push("");
+      for(const t of TIERS){
+        const slugs = state.tiers?.[t.key] || [];
+        const names = slugs.map(s => CARD_BY_SLUG.get(s)?.name || s);
+        lines.push(`## ${t.key}`);
+        if(!names.length) lines.push(`- (empty)`);
+        else for(const n of names) lines.push(`- ${n}`);
+        lines.push("");
+      }
+
+      const poolSlugs = state.pool || [];
+      const poolNames = poolSlugs.map(s => CARD_BY_SLUG.get(s)?.name || s);
+      lines.push(`## Unranked`);
+      if(!poolNames.length) lines.push(`- (empty)`);
+      else for(const n of poolNames) lines.push(`- ${n}`);
+      lines.push("");
+      return lines.join("\n");
+    }
+
+    async function copyText(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        toast("Copied.");
+      }catch(e){
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        toast("Copied.");
+      }
+    }
+
+    // =========================
+    // 6) Filters + counts
+    // =========================
+    function refreshCounts(){
+      let ranked = 0;
+      for(const t of TIERS){
+        ranked += el(`tier-${t.key}`).querySelectorAll(".card").length;
+      }
+      const inPool = pool.querySelectorAll(".card").length;
+      countRankedEl.textContent = ranked;
+      countPoolEl.textContent = inPool;
+    }
+
+    function applyPoolFilters(){
+      const q = (searchEl.value || "").trim().toLowerCase();
+
+      const wantPrimary = fPrimary.checked;
+      const wantSecondary = fSecondary.checked;
+      const wantSpells = fSpells.checked;
+      const wantPressure = fPressure.checked;
+
+      let shown = 0;
+
+      for(const node of [...pool.querySelectorAll(".card")]){
+        const slug = node.dataset.slug;
+        const c = CARD_BY_SLUG.get(slug);
+
+        if(!c){
+          node.style.display = "";
+          shown++;
+          continue;
+        }
+
+        // tag logic: show if it matches ANY enabled tag bucket
+        let tagOk = false;
+        if(wantPrimary && c.primary) tagOk = true;
+        if(wantSecondary && c.secondary) tagOk = true;
+        if(wantSpells && c.spell) tagOk = true;
+        if(wantPressure && c.pressure) tagOk = true;
+
+        // if all disabled, show nothing
+        if(!wantPrimary && !wantSecondary && !wantSpells && !wantPressure) tagOk = false;
+
+        const nameOk = !q || c.name.toLowerCase().includes(q);
+
+        const visible = tagOk && nameOk;
+        node.style.display = visible ? "" : "none";
+        if(visible) shown++;
+      }
+
+      countShownEl.textContent = shown;
+    }
+
+    function syncBoardTitle(){
+      const t = (titleEl.value || "").trim();
+      boardTitleText.textContent = t || "Clash Royale — Win Conditions Tier List";
+    }
+
+    function onAnyChange(){
+      refreshCounts();
+      applyPoolFilters();
+      syncBoardTitle();
+      saveLocal();
+    }
+
+    // =========================
+    // 7) PNG export + copy image
+    // =========================
+    async function exportPng({copy=false} = {}){
+      const target = document.getElementById("boardCapture");
+      toast(copy ? "Rendering image to clipboard…" : "Rendering PNG…");
+
+      // Let the browser paint after any drag
+      await new Promise(r => setTimeout(r, 80));
+
+      try{
+        const canvas = await html2canvas(target, {
+          backgroundColor: null,
+          useCORS: true,
+          allowTaint: false,
+          scale: Math.min(2, window.devicePixelRatio || 1.5),
+          logging: false,
+        });
+
+        const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+        if(!blob){
+          toast("PNG export failed (blob null).");
+          return;
+        }
+
+        if(copy){
+          if(!navigator.clipboard || !window.ClipboardItem){
+            toast("Copy not supported in this browser.");
+            return;
+          }
+          try{
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            toast("Image copied to clipboard.");
+          }catch(e){
+            toast("Copy failed (browser permissions or CORS).");
+          }
+          return;
+        }
+
+        const a = document.createElement("a");
+        const t = (titleEl.value || "cr-wincons-tierlist").trim().replace(/[^\w\- ]+/g,"").replace(/\s+/g,"-");
+        a.download = `${t || "cr-wincons-tierlist"}.png`;
+        a.href = URL.createObjectURL(blob);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+        toast("PNG downloaded.");
+      }catch(err){
+        // Most common cause: one of the external image hosts blocks CORS, tainting the canvas.
+        toast("PNG export failed (likely CORS-blocked images). Easiest fix: host those icons in your GitHub repo.");
+      }
+    }
+
+    // =========================
+    // 8) Export / Import JSON
+    // =========================
+    function exportJson(){
+      const st = getCurrentState();
+      const blob = new Blob([JSON.stringify(st, null, 2)], {type:"application/json"});
+      const a = document.createElement("a");
+      const t = (titleEl.value || "cr-wincons-tierlist").trim().replace(/[^\w\- ]+/g,"").replace(/\s+/g,"-");
+      a.download = `${t || "cr-wincons-tierlist"}.json`;
+      a.href = URL.createObjectURL(blob);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+      toast("Exported JSON.");
+    }
+
+    async function importJsonFromFile(file){
+      const text = await file.text();
+      const st = JSON.parse(text);
+      applyState(st);
+      toast("Imported JSON.");
+    }
+
+    // =========================
+    // 9) Share + Import modals
+    // =========================
+    function openShare(){
+      const st = getCurrentState();
+      const code = stateToShareCode(st);
+
+      const base = `${location.origin}${location.pathname}`;
+      const url = `${base}#d=${code}`;
+
+      shareUrlEl.value = url;
+      shareCodeEl.value = code;
+
+      // QR
+      qrEl.innerHTML = "";
+      new QRCode(qrEl, {
+        text: url,
+        width: 210,
+        height: 210,
+        colorDark: "#FFFFFF",
+        colorLight: "rgba(0,0,0,0)",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      shareModal.style.display = "flex";
+    }
+    function closeShare(){ shareModal.style.display = "none"; }
+
+    function openImport(){
+      el("importText").value = "";
+      el("importFile").value = "";
+      importModal.style.display = "flex";
+    }
+    function closeImport(){ importModal.style.display = "none"; }
+
+    // =========================
+    // 10) Init
+    // =========================
+    function buildDefaultState(){
+      return {
+        v: 103,
+        title: "Clash Royale — Win Conditions Tier List",
+        notes: "",
+        tiers: Object.fromEntries(TIERS.map(t => [t.key, []])),
+        pool: CARDS.map(c => c.slug),
+        ts: new Date().toISOString()
+      };
+    }
+
+    function init(){
+      buildTierRows();
+
+      // Fill pool in default roster order
+      pool.innerHTML = "";
+      const frag = document.createDocumentFragment();
+      for(const c of CARDS) frag.appendChild(makeCardNode(c));
+      pool.appendChild(frag);
+
+      initSortables();
+
+      // Apply card size
+      setCardSize(Number(sizeSlider.value));
+      sizeLabel.textContent = sizeSlider.value;
+
+      // Load order: hash > local > default
+      const hashState = loadFromHash();
+      if(hashState){
+        applyState(hashState);
+        toast("Loaded from share link.");
+      }else{
+        const local = loadLocal();
+        if(local) applyState(local);
+        else applyState(buildDefaultState());
+      }
+
+      // Wire inputs
+      titleEl.addEventListener("input", onAnyChange);
+      notesEl.addEventListener("input", onAnyChange);
+
+      searchEl.addEventListener("input", applyPoolFilters);
+      fPrimary.addEventListener("change", applyPoolFilters);
+      fSecondary.addEventListener("change", applyPoolFilters);
+      fSpells.addEventListener("change", applyPoolFilters);
+      fPressure.addEventListener("change", applyPoolFilters);
+
+      sizeSlider.addEventListener("input", () => {
+        setCardSize(Number(sizeSlider.value));
+      });
+      sizeSlider.addEventListener("change", () => onAnyChange());
+
+      // Buttons
+      el("btnShare").addEventListener("click", openShare);
+      el("btnCloseShare").addEventListener("click", closeShare);
+      shareModal.addEventListener("click", (e)=>{ if(e.target === shareModal) closeShare(); });
+
+      el("btnCopyLink").addEventListener("click", ()=> copyText(shareUrlEl.value));
+      el("btnCopyCode").addEventListener("click", ()=> copyText(shareCodeEl.value));
+      el("btnCopyMd").addEventListener("click", ()=> copyText(stateToMarkdown(getCurrentState())));
+
+      el("btnPng").addEventListener("click", ()=> exportPng({copy:false}));
+      el("btnCopyPng").addEventListener("click", ()=> exportPng({copy:true}));
+
+      el("btnExport").addEventListener("click", exportJson);
+      el("btnImport").addEventListener("click", openImport);
+
+      el("btnCloseImport").addEventListener("click", closeImport);
+      importModal.addEventListener("click", (e)=>{ if(e.target === importModal) closeImport(); });
+
+      el("btnDoImport").addEventListener("click", ()=>{
+        const txt = el("importText").value || "";
+        const code = extractShareCodeFromText(txt);
+        if(!code){
+          toast("Couldn’t detect a share code/URL.");
+          return;
+        }
+        try{
+          const st = shareCodeToState(code);
+          if(!st){ toast("Invalid share code."); return; }
+          applyState(st);
+          closeImport();
+          toast("Imported.");
+        }catch(err){
+          toast("Import failed (bad code).");
+        }
+      });
+
+      el("importFile").addEventListener("change", async (e)=>{
+        const file = e.target.files?.[0];
+        if(!file) return;
+        try{
+          await importJsonFromFile(file);
+          closeImport();
+        }catch(err){
+          toast("File import failed (invalid JSON).");
+        }
+      });
+
+      el("btnReset").addEventListener("click", ()=>{
+        if(!confirm("Reset the board? (Export first if you want a backup.)")) return;
+        // Keep title/notes, reset placement to default order in pool
+        const currentTitle = titleEl.value || "Clash Royale — Win Conditions Tier List";
+        const currentNotes = notesEl.value || "";
+        const st = buildDefaultState();
+        st.title = currentTitle;
+        st.notes = currentNotes;
+        applyState(st);
+        toast("Reset.");
+      });
+
+      // Hashchange (paste new share link into address bar)
+      window.addEventListener("hashchange", ()=>{
+        const s = loadFromHash();
+        if(s){
+          applyState(s);
+          toast("Loaded from share link.");
+        }
+      });
+
+      // First pass
+      onAnyChange();
+    }
+
+    init();
+  </script>
+</body>
+</html>
